@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeerUp | Find Study Partner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #0f1419 0%, #1a2332 25%, #0a1628 50%, #1e2a3a 75%, #0d1421 100%);
+      min-height: 100vh;
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background glow effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(147, 197, 253, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 20% 80%, rgba(96, 165, 250, 0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+      animation: epicGlow 20s ease-in-out infinite alternate;
+      z-index: -2;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.05) 0%, transparent 70%);
+      animation: epicPulse 8s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes epicGlow {
+      0% {
+        transform: rotate(0deg) scale(1);
+        opacity: 0.7;
+      }
+      100% {
+        transform: rotate(360deg) scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes epicPulse {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.6;
+        transform: scale(1.05);
+      }
+    }
+
+    /* Floating particles */
+    .particle {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      background: rgba(59, 130, 246, 0.6);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    .top-bar {
+      background: rgba(15, 20, 25, 0.8);
+      backdrop-filter: blur(15px);
+      padding: 15px 30px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+    }
+
+    .back-link {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+
+    .back-link:hover {
+      color: #4fc3f7;
+    }
+
+    .main-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 70px);
+      padding: 40px 20px;
+      gap: 60px;
+      position: relative;
+    }
+
+    .form-container {
+      background: rgba(26, 35, 50, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(79, 195, 247, 0.2);
+      border-radius: 25px;
+      padding: 40px;
+      width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 
+                  0 0 40px rgba(79, 195, 247, 0.1),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      animation: containerFloat 6s ease-in-out infinite alternate;
+      opacity: 0;
+      animation: epicEntrance 1s ease-out forwards;
+    }
+
+    .form-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(79, 195, 247, 0.1), transparent);
+      animation: shimmer 4s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    .form-container > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes containerFloat {
+      0% {
+        transform: translateY(0px);
+      }
+      100% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        left: -100%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+
+    @keyframes epicEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .form-container:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .form-title {
+      font-size: 32px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #4fc3f7 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(79, 195, 247, 0.3);
+    }
+
+    .form-subtitle {
+      text-align: center;
+      color: #b0b0b0;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .hours-info {
+      text-align: center;
+      color: #e5e7eb;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .quote {
+      text-align: center;
+      color: #9ca3af;
+      font-style: italic;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e5e7eb;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 15px;
+      background: rgba(74, 74, 74, 0.3);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(79, 195, 247, 0.2);
+      border-radius: 12px;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s ease;
+      position: relative;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      background: rgba(79, 195, 247, 0.1);
+      border-color: #4fc3f7;
+      color: white;
+      box-shadow: 0 0 20px rgba(79, 195, 247, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #888;
+    }
+
+    .textarea-input {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .lock-in-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(79, 195, 247, 0.3);
+      font-family: inherit;
+    }
+
+    .lock-in-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .lock-in-btn:hover::before {
+      left: 100%;
+    }
+
+    .lock-in-btn:hover {
+      background: linear-gradient(135deg, #29b6f6 0%, #1e88e5 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(79, 195, 247, 0.4);
+    }
+
+    .lock-in-btn:active {
+      transform: translateY(-1px);
+    }
+
+    .lock-in-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .loading::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .success-message {
+      color: #4caf50;
+      font-size: 14px;
+      text-align: center;
+      margin-top: 15px;
+      display: none;
+      text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+    }
+
+    .info-container {
+      background: rgba(26, 35, 50, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(79, 195, 247, 0.2);
+      border-radius: 25px;
+      padding: 40px;
+      width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 
+                  0 0 40px rgba(79, 195, 247, 0.1),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      animation: containerFloat 6s ease-in-out infinite alternate;
+      opacity: 0;
+      animation: epicEntrance 1s ease-out 0.2s forwards;
+      text-align: center;
+    }
+
+    .info-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(79, 195, 247, 0.1), transparent);
+      animation: shimmer 4s ease-in-out infinite 2s;
+      z-index: 1;
+    }
+
+    .info-container > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .info-title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #4fc3f7 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(79, 195, 247, 0.3);
+    }
+
+    .info-text {
+      color: #e5e7eb;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .tips-list {
+      text-align: left;
+      color: #b0b0b0;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    .tips-list h4 {
+      color: #4fc3f7;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .tips-list ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .tips-list li {
+      margin-bottom: 8px;
+      padding-left: 15px;
+      position: relative;
+    }
+
+    .tips-list li::before {
+      content: '→';
+      color: #4fc3f7;
+      position: absolute;
+      left: 0;
+    }
+
+    @media (max-width: 900px) {
+      .main-container {
+        flex-direction: column;
+        gap: 40px;
+        padding: 20px;
+      }
+
+      .form-container,
+      .info-container {
+        width: 100%;
+        max-width: 400px;
+        padding: 30px 25px;
+      }
+
+      .top-bar {
+        padding: 15px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .form-container,
+      .info-container {
+        padding: 25px 20px;
+      }
+      
+      .form-title,
+      .info-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href = "index.html"><img src = "Group 1.svg" href = "index.html"></a>
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  </div>
+
+  <div class="main-container">
+    <!-- Study Partner Form -->
+    <div class="form-container">
+      <h2 class="form-title">Find Partner</h2>
+      <p class="form-subtitle">Connect with classmates for study sessions</p>
+      <p class="hours-info"><strong>Hours Locked In:</strong> 0</p>
+      <p class="quote">"My heart is in the work" - Andrew Carnegie</p>
+      
+      <form id="studyPartnerForm">
+        <div class="form-group">
+          <label>Purpose (e.g. homework, cramming, study):</label>
+          <input type="text" id="studyPurpose" placeholder="Enter your study purpose..." required>
+        </div>
+
+        <div class="form-group">
+          <label>Enter Course Code, separated by commas:</label>
+          <textarea class="textarea-input" id="courseCodes" placeholder="e.g. 15-112, 21-127, 15-122..." required></textarea>
+        </div>
+
+        <a href= "timer.html"> <button type="submit" class="lock-in-btn" id="findPartnerBtn">Lock In</button> </a>
+        <div class="success-message" id="successMessage"></div>
+      </form>
+    </div>
+
+    <!-- Info Container -->
+    <div class="info-container">
+      <h2 class="info-title">How It Works</h2>
+      <p class="info-text">PeerUp matches you with Carnegie Mellon students in your classes who share similar study goals.</p>
+      
+      <div class="tips-list">
+        <h4>Tips for Success:</h4>
+        <ul>
+          <li>Be specific about your study purpose</li>
+          <li>Include all relevant course codes</li>
+          <li>Set realistic study goals</li>
+          <li>Be open to different study styles</li>
+          <li>Communicate clearly with matches</li>
+        </ul>
+      </div>
+
+      <div class="info-text" style="margin-top: 25px; font-size: 13px; color: #888;">
+        Your matches will be based on shared courses, study preferences, and availability. Start building your study network today!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create floating particles
+    function createEpicParticle() {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + 'vw';
+      particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      particle.style.animationDelay = Math.random() * 5 + 's';
+      
+      // Random particle colors in blue spectrum
+      const blueShades = ['rgba(59, 130, 246, 0.6)', 'rgba(79, 195, 247, 0.8)', 'rgba(147, 197, 253, 0.5)'];
+      particle.style.background = blueShades[Math.floor(Math.random() * blueShades.length)];
+      
+      document.body.appendChild(particle);
+
+      // Remove particle after animation
+      setTimeout(() => {
+        if (particle.parentNode) {
+          particle.parentNode.removeChild(particle);
+        }
+      }, 20000);
+    }
+
+    // Create particles more frequently
+    setInterval(createEpicParticle, 1500);
+    
+    // Create initial particles
+    for (let i = 0; i < 15; i++) {
+      setTimeout(createEpicParticle, Math.random() * 3000);
+    }
+
+    // Form submission handling
+    document.getElementById('studyPartnerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const findPartnerBtn = document.getElementById('findPartnerBtn');
+      const successMessage = document.getElementById('successMessage');
+      const studyPurpose = document.getElementById('studyPurpose').value.trim();
+      const courseCodes = document.getElementById('courseCodes').value.trim();
+      
+      if (!studyPurpose || !courseCodes) {
+        return;
+      }
+
+      // Show loading state
+      findPartnerBtn.classList.add('loading');
+      findPartnerBtn.textContent = 'Finding Partners';
+      successMessage.style.display = 'none';
+
+      // Simulate matching process
+      setTimeout(() => {
+        successMessage.style.display = 'block';
+        successMessage.textContent = 'Great! We found 3 potential study partners for you!';
+        findPartnerBtn.textContent = 'Partners Found!';
+        findPartnerBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+        
+        setTimeout(() => {
+          // Reset form
+          this.reset();
+          findPartnerBtn.textContent = 'Lock In';
+          findPartnerBtn.classList.remove('loading');
+          findPartnerBtn.style.background = 'linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%)';
+          successMessage.style.display = 'none';
+        }, 3000);
+      }, 2000);
+    });
+
+    // Add interactive cursor effect
+    document.addEventListener('mousemove', (e) => {
+      const cursor = document.createElement('div');
+      cursor.style.cssText = `
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        background: rgba(79, 195, 247, 0.8);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        left: ${e.clientX - 3}px;
+        top: ${e.clientY - 3}px;
+        animation: epicCursorFade 1.2s ease-out forwards;
+        box-shadow: 0 0 10px rgba(79, 195, 247, 0.6);
+      `;
+      
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes epicCursorFade {
+          from {
+            opacity: 1;
+            transform: scale(1);
+          }
+          to {
+            opacity: 0;
+            transform: scale(0);
+          }
+        }
+      `;
+      document.head.appendChild(style);
+      document.body.appendChild(cursor);
+      
+      setTimeout(() => {
+        if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+        if (style.parentNode) style.parentNode.removeChild(style);
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

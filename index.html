@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href = "Group 1.svg">
+  <title>PeerUp | Time to PeerUp</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #0f1419 0%, #1a2332 25%, #0a1628 50%, #1e2a3a 75%, #0d1421 100%);
+      min-height: 100vh;
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background glow effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(147, 197, 253, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 20% 80%, rgba(96, 165, 250, 0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+      animation: glow 20s ease-in-out infinite alternate;
+      z-index: -1;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.05) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes glow {
+      0% {
+        transform: rotate(0deg) scale(1);
+        opacity: 0.7;
+      }
+      100% {
+        transform: rotate(360deg) scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.6;
+        transform: scale(1.05);
+      }
+    }
+
+    /* Floating particles */
+    .particle {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      background: rgba(59, 130, 246, 0.6);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    .top-bar {
+      background: rgba(15, 20, 25, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 15px 30px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      position: relative;
+    }
+
+    .home-link {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+
+    .home-link:hover {
+      color: #4fc3f7;
+    }
+
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 70px);
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-section {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .tagline {
+      font-size: 48px;
+      font-weight: 300;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeInUp 1s ease-out forwards;
+    }
+
+    .logo-text {
+      font-size: 96px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 0%, #4fc3f7 50%, #29b6f6 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeInUp 1s ease-out 0.3s forwards;
+      text-shadow: 0 0 30px rgba(79, 195, 247, 0.3);
+      position: relative;
+    }
+
+    .logo-text::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(79, 195, 247, 0.1) 50%, transparent 100%);
+      animation: shimmer 3s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 0; transform: translateX(-100%); }
+      50% { opacity: 1; transform: translateX(100%); }
+    }
+
+    .lets-begin-btn {
+      background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+      color: white;
+      border: none;
+      padding: 18px 36px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 60px;
+      opacity: 0;
+      animation: fadeInUp 1s ease-out 0.6s forwards;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(79, 195, 247, 0.3);
+    }
+
+    .lets-begin-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .lets-begin-btn:hover::before {
+      left: 100%;
+    }
+
+    .lets-begin-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(79, 195, 247, 0.4);
+    }
+
+    .lets-begin-btn:active {
+      transform: translateY(-1px);
+    }
+
+    .description {
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeInUp 1s ease-out 0.9s forwards;
+    }
+
+    .description p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #e5e7eb;
+      margin-bottom: 20px;
+    }
+
+    .description p:last-child {
+      color: #9ca3af;
+      font-size: 16px;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+      margin: 5% auto;
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      border: 1px solid rgba(79, 195, 247, 0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .close {
+      color: #9ca3af;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .close:hover {
+      color: #4fc3f7;
+    }
+
+    .modal h3 {
+      color: #4fc3f7;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .modal p {
+      color: #e5e7eb;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 195, 247, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .tagline {
+        font-size: 36px;
+      }
+      
+      .logo-text {
+        font-size: 64px;
+      }
+      
+      .description p {
+        font-size: 16px;
+      }
+      
+      .top-bar {
+        padding: 15px 20px;
+      }
+      
+      .main-content {
+        padding: 20px 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tagline {
+        font-size: 28px;
+      }
+      
+      .logo-text {
+        font-size: 48px;
+      }
+      
+      .lets-begin-btn {
+        padding: 15px 30px;
+        font-size: 16px;
+      }
+      
+      .modal-content {
+        margin: 10% auto;
+        padding: 30px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="#" class="home-link">Home Page</a>
+  </div>
+
+  <div class="main-content">
+    <div class="hero-section">
+      <div class="tagline">Time to</div>
+      <img src = "Logo.svg">
+      <br></br>
+      <a href = "login_signup.html" class = "lets-begin-btn">Let's Begin</a>
+      <!--<button class="lets-begin-btn" id="letsBeginBtn">Lets Begin</button>-->
+      
+      <div class="description">
+        <p> </p>
+        <br> <br>
+        <p>PeerUp is an all-new revolutionary tool for Carnegie Mellon students across campus to find peers in their shared classes.</p>
+        <p>Find new people in your classes to work with, whether you're just trying to hang out with other 15-122 strugglers or cram before your midterm!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="letsBeginModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3>Welcome to PeerUp!</h3>
+      <p>Ready to connect with your classmates? Choose an option below to get started.</p>
+      <button class="modal-btn" id="loginBtn">Login</button>
+      <button class="modal-btn" id="signupBtn">Sign Up</button>
+    </div>
+  </div>
+
+  <script>
+    // Create floating particles
+    function createParticle() {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + 'vw';
+      particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      particle.style.animationDelay = Math.random() * 5 + 's';
+      document.body.appendChild(particle);
+
+      // Remove particle after animation
+      setTimeout(() => {
+        if (particle.parentNode) {
+          particle.parentNode.removeChild(particle);
+        }
+      }, 20000);
+    }
+
+    // Create particles periodically
+    setInterval(createParticle, 2000);
+    
+    // Create initial particles
+    for (let i = 0; i < 10; i++) {
+      setTimeout(createParticle, Math.random() * 3000);
+    }
+
+    // Modal functionality
+    const modal = document.getElementById('letsBeginModal');
+    const letsBeginBtn = document.getElementById('letsBeginBtn');
+    const closeBtn = document.querySelector('.close');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+
+    letsBeginBtn.addEventListener('click', () => {
+      modal.style.display = 'block';
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    loginBtn.addEventListener('click', () => {
+      alert('Redirecting to login page...\nIn a full application, this would navigate to the login/signup page you created earlier!');
+      modal.style.display = 'none';
+    });
+
+    signupBtn.addEventListener('click', () => {
+      alert('Redirecting to sign up page...\nIn a full application, this would navigate to the login/signup page you created earlier!');
+      modal.style.display = 'none';
+    });
+
+    // Add interactive cursor effect
+    document.addEventListener('mousemove', (e) => {
+      const cursor = document.createElement('div');
+      cursor.style.cssText = `
+        position: fixed;
+        width: 4px;
+        height: 4px;
+        background: rgba(79, 195, 247, 0.6);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        left: ${e.clientX - 2}px;
+        top: ${e.clientY - 2}px;
+        animation: cursorFade 1s ease-out forwards;
+      `;
+      
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes cursorFade {
+          from {
+            opacity: 1;
+            transform: scale(1);
+          }
+          to {
+            opacity: 0;
+            transform: scale(0);
+          }
+        }
+      `;
+      document.head.appendChild(style);
+      document.body.appendChild(cursor);
+      
+      setTimeout(() => {
+        if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+        if (style.parentNode) style.parentNode.removeChild(style);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

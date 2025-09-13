@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeerUp | Stopwatch</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f1419, #1a2332, #0a1628, #1e2a3a, #0d1421);
+      min-height: 100vh;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -2;
+    }
+
+    body::before {
+      background: radial-gradient(circle at 30% 40%, rgba(59,130,246,0.15), transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(147,197,253,0.1), transparent 50%);
+      animation: epicGlow 20s linear infinite alternate;
+    }
+    body::after {
+      background: radial-gradient(circle at 50% 50%, rgba(37,99,235,0.1), transparent 70%);
+      animation: epicPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes epicGlow {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+    @keyframes epicPulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.05); }
+    }
+
+    /* Stopwatch card */
+    .stopwatch {
+      background: rgba(26, 35, 50, 0.6);
+      border: 1px solid rgba(79,195,247,0.2);
+      border-radius: 25px;
+      backdrop-filter: blur(20px);
+      padding: 50px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+      animation: containerFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes containerFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-10px); }
+    }
+
+    .time-display {
+      font-size: 60px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(79,195,247,0.4);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+      box-shadow: 0 8px 25px rgba(79,195,247,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #29b6f6, #1e88e5);
+      box-shadow: 0 12px 35px rgba(79,195,247,0.4);
+    }
+    button:active { transform: translateY(-1px); }
+
+    .back-btn {
+      margin-top: 40px;
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+      box-shadow: 0 8px 25px rgba(244,67,54,0.3);
+    }
+    .back-btn:hover {
+      background: linear-gradient(135deg, #d32f2f, #c62828);
+      box-shadow: 0 12px 35px rgba(244,67,54,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="stopwatch">
+    <div class="time-display" id="time">00:00:00</div>
+    <div class="controls">
+      <button id="startPauseBtn">Start</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <a href="dashboard.html"><button class="back-btn">← Back to Dashboard</button></a>
+
+  <script>
+    let timer;
+    let isRunning = false;
+    let elapsedTime = 0; // in ms
+    let startTime;
+
+    const timeDisplay = document.getElementById('time');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function formatTime(ms) {
+      let totalSeconds = Math.floor(ms / 1000);
+      let hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      let minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      let seconds = String(totalSeconds % 60).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    function updateDisplay() {
+      const now = Date.now();
+      elapsedTime = now - startTime + elapsedTime;
+      timeDisplay.textContent = formatTime(elapsedTime);
+    }
+
+    startPauseBtn.addEventListener('click', () => {
+      if (!isRunning) {
+        startTime = Date.now();
+        timer = setInterval(() => {
+          timeDisplay.textContent = formatTime(elapsedTime + (Date.now() - startTime));
+        }, 1000);
+        isRunning = true;
+        startPauseBtn.textContent = 'Pause';
+      } else {
+        clearInterval(timer);
+        elapsedTime += Date.now() - startTime;
+        isRunning = false;
+        startPauseBtn.textContent = 'Start';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timer);
+      elapsedTime = 0;
+      isRunning = false;
+      timeDisplay.textContent = '00:00:00';
+      startPauseBtn.textContent = 'Start';
+    });
+  </script>
+</body>
+</html>
